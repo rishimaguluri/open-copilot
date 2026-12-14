@@ -34,7 +34,13 @@ Pull requests that add stealth or detection-evasion features won't be accepted. 
 | --- | --- | --- |
 | ![](docs/screenshots/02-practice-feedback.png) | ![](docs/screenshots/03-read-screen.png) | ![](docs/screenshots/04-settings.png) |
 
-## Setup
+## Download
+
+Get the Windows installer or the Mac app from the [Releases page](https://github.com/rishimaguluri/open-copilot/releases/latest). The installers aren't code-signed yet, so the first time you open one, Windows SmartScreen asks you to choose "More info" then "Run anyway", and on a Mac you right-click the app and choose Open.
+
+Then open Settings (⚙) and add your keys, as below.
+
+## Run from source
 
 You need [Node.js](https://nodejs.org) 20 or newer.
 
@@ -83,6 +89,8 @@ npm run dist:mac   # .dmg (run on a Mac)
 npm run dist:win   # .exe installer (run on Windows)
 ```
 
+Publishing a release on GitHub runs `.github/workflows/release.yml`, which builds both and attaches them to the release.
+
 Installers are unsigned, so macOS and Windows will warn the first time you open them.
 
 ## Development
@@ -108,7 +116,7 @@ To add a provider, write a `streamReply(cfg, request, onText, signal)` function 
 
 ## Known limitations
 
-- So far it has only been run on Linux against the mock server. Real Claude and Whisper calls, macOS system audio and the Windows and Mac installers haven't been tested yet.
+- The app has only been run on Linux against the mock server. The Windows and Mac installers build on GitHub, but real Claude and Whisper calls and macOS system audio haven't been tested yet.
 - Speaker labels come from which device the audio came from, not from voice recognition. On a single shared device everything is "You".
 - Transcription runs in short clips, so text appears a few seconds behind speech.
 
