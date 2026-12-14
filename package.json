@@ -1,0 +1,46 @@
+{
+  "name": "open-copilot",
+  "version": "0.1.0",
+  "description": "Open-source, always-visible AI copilot for meetings, sales calls and interview practice.",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.0"
+  },
+  "build": {
+    "appId": "org.opencopilot.app",
+    "productName": "Open Copilot",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg"
+      ],
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Open Copilot transcribes your microphone so it can suggest replies.",
+        "NSScreenCaptureUsageDescription": "Open Copilot reads your screen only when you press Read screen."
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  }
+}

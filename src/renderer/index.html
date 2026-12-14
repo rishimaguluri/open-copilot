@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; style-src 'self'; script-src 'self'; connect-src 'none'" />
+  <title>Open Copilot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <span class="live-pill" title="Open Copilot is an AI assistant. This window is always visible.">
+      <span class="dot"></span>Open Copilot · AI on
+    </span>
+    <strong class="brand">Open Copilot</strong>
+    <select id="mode" class="no-drag" aria-label="Mode"></select>
+    <button id="settingsBtn" class="icon no-drag" title="Settings" aria-label="Settings">⚙</button>
+    <button id="minBtn" class="icon no-drag" title="Minimize" aria-label="Minimize">–</button>
+    <button id="closeBtn" class="icon no-drag" title="Close" aria-label="Close">×</button>
+  </header>
+
+  <section class="controls">
+    <button id="listenBtn" class="primary">● Start listening</button>
+    <div class="meter" title="Your microphone"><label>You</label><span><i id="meterYou"></i></span></div>
+    <div class="meter" title="The other side"><label>Them</label><span><i id="meterThem"></i></span></div>
+  </section>
+  <div id="listenStatus" class="status"></div>
+
+  <section id="transcript" class="transcript" aria-live="polite">
+    <p class="empty">Press <b>Start listening</b> to transcribe the call, or type a question below.</p>
+  </section>
+
+  <section class="actions">
+    <div id="actions"></div>
+    <button id="screenBtn" class="chip" title="Send a screenshot of your screen with this question (Ctrl/Cmd+Shift+S)">🖥 Read screen</button>
+  </section>
+
+  <section id="answer" class="answer hidden">
+    <div class="answer-head">
+      <span id="answerLabel"></span>
+      <img id="answerThumb" class="thumb hidden" alt="Screenshot sent with this question" />
+      <span class="spacer"></span>
+      <button id="copyBtn" class="link">Copy</button>
+      <button id="stopBtn" class="link hidden">Stop</button>
+    </div>
+    <div id="answerBody" class="answer-body"></div>
+    <div id="answerNote" class="note hidden"></div>
+  </section>
+
+  <form id="askForm" class="ask">
+    <textarea id="askInput" rows="2" placeholder="Ask anything about the call… (Enter to send, Shift+Enter for a new line)"></textarea>
+    <button type="submit" class="primary">Ask</button>
+  </form>
+
+  <footer>
+    <label><input type="checkbox" id="autoSuggest" /> Suggest when someone asks a question</label>
+    <span class="spacer"></span>
+    <button id="exportBtn" class="link">Save transcript</button>
+    <button id="clearBtn" class="link">Clear</button>
+  </footer>
+
+  <!-- Settings -->
+  <div id="settings" class="panel hidden" role="dialog" aria-label="Settings">
+    <div class="panel-head"><strong>Settings</strong><button id="settingsClose" class="icon">×</button></div>
+    <div class="panel-body">
+      <h3>AI model</h3>
+      <label>Provider <select id="llmProvider"></select></label>
+      <label>Model <input id="llmModel" placeholder="model name" /></label>
+      <label id="effortRow">Effort
+        <select id="llmEffort">
+          <option value="low">Low (fastest)</option>
+          <option value="medium">Medium</option>
+          <option value="high">High (slower, more careful)</option>
+        </select>
+      </label>
+      <label>Base URL <input id="llmBaseUrl" placeholder="leave empty for the default" /></label>
+      <label>API key <input id="llmKey" type="password" autocomplete="off" placeholder="paste a key" /></label>
+      <div class="hint" id="llmKeyHint"></div>
+
+      <h3>Speech to text</h3>
+      <label>Service <select id="sttProvider"></select></label>
+      <label>Base URL <input id="sttBaseUrl" /></label>
+      <label>Model <input id="sttModel" /></label>
+      <label>Language <input id="sttLanguage" placeholder="en" /></label>
+      <label>API key <input id="sttKey" type="password" autocomplete="off" placeholder="paste a key" /></label>
+      <div class="hint" id="sttKeyHint"></div>
+
+      <h3>Audio</h3>
+      <label>Your microphone <select id="micDevice"></select></label>
+      <label>Their audio <select id="theirSource"></select></label>
+      <div class="hint">"System audio" works on Windows. On macOS, install a loopback device such as BlackHole, route the call's output to it, and pick it here.</div>
+      <label>Clip length (seconds) <input id="chunkSeconds" type="number" min="3" max="20" /></label>
+
+      <h3>Context</h3>
+      <label class="stack">Notes for the AI (agenda, your role, product facts, résumé)
+        <textarea id="notes" rows="5"></textarea>
+      </label>
+      <label>Window opacity <input id="opacity" type="range" min="0.6" max="1" step="0.02" /></label>
+      <div class="hint">The window stays visible on screen shares and recordings. There is no option to hide it.</div>
+    </div>
+    <div class="panel-foot"><button id="settingsSave" class="primary">Save</button></div>
+  </div>
+
+  <!-- First-run notice -->
+  <div id="notice" class="modal hidden" role="dialog" aria-label="Before you start">
+    <div class="modal-card">
+      <h2>Before you start</h2>
+      <ul>
+        <li><b>Tell people.</b> Let everyone on the call know you're transcribing with an AI assistant. Some places require everyone's consent to record.</li>
+        <li><b>Use it fairly.</b> Open Copilot is for meetings, sales calls, note-taking and interview <i>practice</i>. Don't use it in live interviews, exams or tests where outside help isn't allowed.</li>
+        <li><b>What leaves your computer.</b> Audio clips go to your speech-to-text service, and the transcript (plus a screenshot when you press Read screen) goes to your AI provider. Use local servers if you want everything on your machine.</li>
+      </ul>
+      <button id="noticeOk" class="primary">Got it</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="../shared/heuristics.js"></script>
+  <script src="../shared/markdown.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
